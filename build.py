@@ -7,6 +7,12 @@ with open('updates.yml', 'r', encoding='utf-8') as f:
 # 2. タイムラインの各レコードをHTMLのパーツに変換する
 items_html = ""
 for item in data:
+    # YAMLのキーは日本語(日付/見出し/内容)と英語(date/title/text)のどちらでもよい
+    item = {
+        'date': item.get('date', item.get('日付', '')),
+        'title': item.get('title', item.get('見出し', '')),
+        'text': item.get('text', item.get('内容', '')),
+    }
     items_html += f'''
     <li style="position: relative; margin-bottom: 30px; padding-left: 30px; list-style: none;">
         <!-- タイムラインの左側の丸ピン -->
