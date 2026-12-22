@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>調剤タイムライン 確認用ビュー(2026-12-22時点)</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d2321;--mute:#5c6663;--line:#d9ddd8;--card:#fff;--ai:#1f6f5c;--un:#8a6d1f;--fc:#5b5f8f;--now:#b3402a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+header,main{max-width:860px;margin:0 auto;padding:0 18px}
+header{padding-top:28px}
+h1{font-size:22px;margin:0 0 6px}
+.note{color:var(--mute);font-size:13px;margin:4px 0}
+.legend,.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--fg)}
+.chip[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.t-ai{color:var(--ai)}.t-un{color:var(--un)}.t-fc{color:var(--fc);border-style:dashed}
+.month{margin:26px 0 6px;font-size:14px;font-weight:700;color:var(--mute);letter-spacing:.04em;border-bottom:1px solid var(--line);padding-bottom:4px}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0 10px 26px}
+.item::before{content:"";position:absolute;left:-21px;top:18px;width:11px;height:11px;border-radius:50%;background:var(--dot);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--dot)}
+.item[data-s="ai"]{--dot:var(--ai)}.item[data-s="un"]{--dot:var(--un)}.item[data-s="fc"]{--dot:var(--fc)}
+.item.past{opacity:.72}
+.d{font-weight:700;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:2px}
+.who{font-size:12px;color:var(--mute)}
+.eff{font-size:13.5px;color:#3b4542;margin:4px 0 0}
+.flag{font-size:12px;color:var(--now);margin-top:4px}
+.now{margin:22px 0 6px 26px;color:var(--now);font-weight:700;font-size:13px;border-top:2px solid var(--now);padding-top:3px}
+footer{max-width:860px;margin:36px auto 40px;padding:0 18px;color:var(--mute);font-size:12.5px}
+.empty{color:var(--mute);margin:30px 26px}
+</style>
+</head>
+<body>
+<header>
+  <h1>調剤タイムライン 確認用ビュー</h1>
+  <p class="note">2026-12-22時点のシートの写しから作った、確認用の私的ビューです。公開用ではありません(公開は決定ログ D-008 で保留中)。</p>
+  <p class="note">「AI照合済」は、AIが原文を自分で取得し、読んだ範囲とSHA-256を残したものです。人が見た「一次確認済」とは別です。</p>
+  <div class="legend" aria-label="凡例">
+    <span><span class="tag t-ai">AI照合済</span> 取得記録あり</span>
+    <span><span class="tag t-un">未照合</span> 原文での確認なし、または計算値</span>
+    <span><span class="tag t-fc">見通し</span> 報道など</span>
+  </div>
+  <div class="filters" role="group" aria-label="確度で絞り込み" id="fs"></div>
+  <div class="filters" role="group" aria-label="だれの負担かで絞り込み" id="fw"></div>
+</header>
+<main id="tl"></main>
+<footer>
+  元データ: 調剤タイムラインのシート(タイムラインタブ)。この画面は、日付・区分・要点だけを短くまとめ直したものです。出来事の詳しい書き方、出典URL、SHA-256は、シートと `records/` のTSVを正としてください。<br>
+  「14日制限解除」は、収載日の翌月1日から1年という計算値で、すべて未照合です。「ビルベイ・ボラニゴ・マルシロン・ビクレンボ」の例外は案の段階です。
+</footer>
+<script>
+const TODAY="2026-12-22";
+const S={ai:["AI照合済","t-ai"],un:["未照合","t-un"],fc:["見通し","t-fc"]};
+// [日付, だれの負担か, 見出し, 状態, 現場への影響, 注意]
+const D=[
+["2025-11-20","供給","改正薬機法の第1段階施行。出荷停止時の届出が義務化","ai","欠品・限定出荷の情報把握が必要になる",""],
+["2025-12-24","制度","大臣折衝事項(令和8年度診療報酬改定)","un","内容は未読。ページの一覧の記載のみ",""],
+["2026-01-14","制度","厚労大臣が中医協に諮問","ai","答申まで30日",""],
+["2026-02-13","制度","中医協が答申。個別改定項目を公表","ai","決定から告示・通知まで20日",""],
+["2026-03-05","制度","告示第69号・保医発0305第6〜8号などを発出","ai","適用開始まで88日",""],
+["2026-03-23","制度","疑義解釈資料その1。以後その16(12/10)まで続く","ai","適用の2か月以上前から出始め、適用後も続く",""],
+["2026-05-01","薬局","指定濫用防止医薬品の販売手順書(第2段階施行)","ai","若年者への確認、陳列、手順書の整備","食い違いあり: 外用剤の適用除外は原本で確認できず"],
+["2026-05-01","患者","要指導医薬品のオンライン服薬指導が可能に。特定要指導医薬品が施行","ai","対面が必要な品目は別扱い",""],
+["2026-06-01","薬局","改定の適用開始(告示第69号に「令和八年六月一日から適用」)","ai","点数・算定要件が切り替わる日",""],
+["2026-06-01","患者","長期収載品の選定療養の特別の料金が、価格差の1/2相当に","ai","例: 先発100円・後発60円なら差額40円の1/2=20円を別に払う",""],
+["2026-08-01","患者","高額療養費の見直し(第1段階)。年間上限を新設","ai","窓口の上限額の確認が変わる",""],
+["2026-11-01","薬局","14日処方制限の解除(10/22収載の5品目)","un","計算値(収載の翌月1日から1年)",""],
+["2026-12-01","薬局","14日処方制限の解除(11/12収載の15品目。例: ネクセトール)","un","計算値。ビルベイは30日の例外案",""],
+["2026-12-04","薬局","後発医薬品の薬価収載(リナグリプチンなど)","un","薬価は先発の約0.4〜0.5倍。発売日は各社で異なる",""],
+["2026-12-15","薬局","新医薬品2品目の薬価収載予定","fc","実際の収載日は告示で未照合",""],
+["2027-01-01","患者","セルフメディケーション税制の対象拡大(報道)","fc","厚労省の対象品目リストでは未照合",""],
+["2027-03-01","患者","OTC類似薬の一部保険外療養が開始(薬剤費の1/4を別途負担)","ai","77成分・1,042品目。こども・生活保護などは対象外",""],
+["2027-03-01","患者","長期収載品の特別の料金の計算方法が変わる(価格差1/2×投薬全量)","ai","OTC類似薬でもある長期収載品は特別の料金を求めない",""],
+["2027-03-31","薬局","後発医薬品の出荷停止に伴う臨時的取扱いの終期","ai","後発品の使用割合の要件で、供給停止品目の扱い",""],
+["2027-04-01","薬局","調剤結果の登録を遵守事項とする省令の施行(報道)","fc","官報で確認後に確定",""],
+["2027-04-01","薬局","14日処方制限の解除(3/18収載の14品目)","un","計算値。ボラニゴは30日の例外案",""],
+["2027-05-01","薬局","14日処方制限の解除(4/15収載の6品目)","un","計算値。例外資料は文字が取れず未確認",""],
+["2027-05-20","薬局","改正薬機法の第3段階施行(調剤の一部外部委託、健康増進支援薬局など)","ai","薬局開設許可の申請に特定調剤業務の受委託を記載",""],
+["2027-05-31","薬局","経過措置の期限: 後発医薬品調剤体制加算の届出がある薬局は地域支援・医薬品供給対応体制加算1の要件を満たすとみなす","ai","令和8年3月31日時点で届出がある薬局が対象",""],
+["2027-05-31","薬局","経過措置の期限: 経済上の利益の提供の誘引禁止(6/23時点で継続の行為)","ai","見守りシステム等の導入・利用など",""],
+["2027-05-31","薬局","電子的調剤情報連携体制整備加算の経過措置(Geminiの記載)","un","終了日は未確認","食い違いあり: 引用元は訪問看護ステーションの要件だった"],
+["2027-06-01","薬局","調剤物価対応料・調剤ベースアップ評価料が100分の200(2倍)で算定","ai","レセコンの点数切替(2027年6月調剤分から)",""],
+["2027-08-01","患者","高額療養費の見直し(第2段階)。所得区分の細分化","ai","年収200万円未満の多数回該当 44,400円→34,500円",""],
+["2027-09-01","薬局","14日処方制限の解除(8/13収載の10品目)","un","計算値。マルシロンは20日の例外案",""],
+["2027-11-01","薬局","14日処方制限の解除(10/14収載の11品目)","un","計算値",""],
+["2027-12-01","薬局","14日処方制限の解除(11/13収載の16品目)","un","計算値",""],
+["2028-01-01","薬局","14日処方制限の解除(12/15収載の2品目)","un","計算値。ビクレンボは制限なしの例外案",""],
+["2031-01-01","患者","痩身・美容目的の医薬品(例: 防風通聖散)がセルメ税制の対象外に(報道)","fc","",""]
+];
+const fs={ai:true,un:true,fc:true}, fw={患者:true,薬局:true,制度:true,供給:true};
+function chips(id,obj,label,title){const el=document.getElementById(id);el.innerHTML='<span class="who" style="align-self:center">'+title+'</span>';
+ for(const k in obj){const b=document.createElement("button");b.className="chip";b.type="button";
+  b.setAttribute("aria-pressed",obj[k]);b.textContent=(label?label[k]:k);
+  b.onclick=()=>{obj[k]=!obj[k];render()};el.appendChild(b)}}
+function render(){
+ chips("fs",fs,{ai:"AI照合済",un:"未照合",fc:"見通し"},"確度");
+ chips("fw",fw,null,"だれの話");
+ const tl=document.getElementById("tl");tl.innerHTML="";
+ let cur="",nowDone=false,n=0;
+ for(const [d,w,t,s,e,f] of D){
+  if(!fs[s]||!fw[w])continue;n++;
+  if(!nowDone&&d>TODAY){const x=document.createElement("div");x.className="now";x.textContent="▼ 今日("+TODAY+")ここから先";tl.appendChild(x);nowDone=true}
+  const m=d.slice(0,7);
+  if(m!==cur){cur=m;const h=document.createElement("div");h.className="month";h.textContent=m.replace("-","年")+"月";tl.appendChild(h)}
+  const it=document.createElement("article");it.className="item"+(d<=TODAY?" past":"");it.dataset.s=s;
+  it.innerHTML='<div class="meta"><span class="d">'+d+'</span><span class="tag '+S[s][1]+'">'+S[s][0]+'</span><span class="who">'+w+'</span></div><div>'+t+'</div>'+(e?'<p class="eff">'+e+'</p>':'')+(f?'<p class="flag">⚠ '+f+'</p>':'');
+  tl.appendChild(it)}
+ if(!n)tl.innerHTML='<p class="empty">条件に合う項目がありません。</p>';
+}
+render();
+</script>
+</body>
+</html>
