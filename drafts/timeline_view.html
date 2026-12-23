@@ -48,7 +48,7 @@ footer{max-width:860px;margin:36px auto 40px;padding:0 18px;color:var(--mute);fo
 </header>
 <main id="tl"></main>
 <footer>
-  元データ: 調剤タイムラインのシート(タイムラインタブ)。出典は「S番号＋SHA-256の先頭8桁」(資料の台帳はポータルのsources_registry)。「最終確認日」は、そこが空欄のため「未確認」です(新しい版が出ていないかは確かめていません)。疑義解釈は2026-12-18にその1〜16を取得した時点の版です。この画面は、日付・区分・要点だけを短くまとめ直したものです。出来事の詳しい書き方、出典URL、SHA-256は、シートと `records/` のTSVを正としてください。<br>
+  元データ: 調剤タイムラインのシート(タイムラインタブ)。出典は「S番号＋SHA-256の先頭8桁」(資料の台帳はポータルのsources_registry)。「最終確認日」はその台帳の記載で、空欄は「未確認」です。「同URL一致」は同じURLの内容が変わっていないという意味で、別のURLに新しい版が出ていないかは確かめていません。疑義解釈は2026-12-18にその1〜16を取得した時点の版です。この画面は、日付・区分・要点だけを短くまとめ直したものです。出来事の詳しい書き方、出典URL、SHA-256は、シートと `records/` のTSVを正としてください。<br>
   「14日制限解除」は、収載日の翌月1日から1年という計算値で、すべて未照合です。「ビルベイ・ボラニゴ・マルシロン・ビクレンボ」の例外は案の段階です。
 </footer>
 <script>
@@ -91,6 +91,8 @@ const D=[
 ["2031-01-01","患者","痩身・美容目的の医薬品(例: 防風通聖散)がセルメ税制の対象外に(報道)","fc","",""]
 ];
 const SNO={"5b6b1ac0":"S-067","c554c873":"S-068","54de5ee4":"S-069","6312d4c4":"S-070","67b96c8b":"S-071","eff42235":"S-072","12fcef13":"S-073","8e7cfabd":"S-074","848694b2":"S-075","bac0ec78":"S-076","cfd569fa":"S-077","d064bba8":"S-078","ca404f2c":"S-079","35168de8":"S-080","c8d1bcb9":"S-081","0daa216e":"S-056","8603cdbc":"S-061"};
+// ポータルのsources_registryの「最終確認日」(2026-12-23の連絡分)。無いものは未確認
+const CHK={"c554c873":"2026-12-23 同URL一致","d064bba8":"2026-12-23 同URL一致","848694b2":"2026-12-23 同URL一致","bac0ec78":"2026-12-23 同URL一致"};
 const SRC={"2025-11-20":[["5b6b1ac0"]],"2025-12-24":[["8603cdbc"]],"2026-01-14":[["8603cdbc"]],"2026-02-13":[["8603cdbc"]],"2026-03-05":[["8603cdbc"]],"2026-03-23":[["8603cdbc"]],
 "2026-05-01|指定濫用":[["c554c873"],["54de5ee4"]],"2026-05-01|要指導":[["6312d4c4"]],"2026-06-01|改定":[["67b96c8b"]],"2026-06-01|長期":[["eff42235"]],"2026-08-01":[["12fcef13"],["8e7cfabd"]],"2026-12-15":[["848694b2"],["bac0ec78"]],
 "2027-03-01|OTC":[["cfd569fa"],["d064bba8"]],"2027-03-01|長期":[["ca404f2c"]],"2027-03-31":[["35168de8"]],"2027-05-20":[["c8d1bcb9"]],"2027-05-31|経過措置の期限: 後発":[["0daa216e"]],"2027-05-31|経過措置の期限: 経済":[["0daa216e"]],"2027-06-01|調剤物価":[["0daa216e"]],"2027-08-01|高額":[["8e7cfabd"],["12fcef13"]]};
@@ -111,7 +113,7 @@ function render(){
   const m=d.slice(0,7);
   if(m!==cur){cur=m;const h=document.createElement("div");h.className="month";h.textContent=m.replace("-","年")+"月";tl.appendChild(h)}
   const it=document.createElement("article");it.className="item"+(d<=TODAY?" past":"");it.dataset.s=s;
-  it.innerHTML='<div class="meta"><span class="d">'+d+'</span><span class="tag '+S[s][1]+'">'+S[s][0]+'</span><span class="who">'+w+'</span></div><div>'+t+'</div>'+(e?'<p class="eff">'+e+'</p>':'')+(f?'<p class="flag">⚠ '+f+'</p>':'')+(s==="ai"?'<p class="src">出典 '+(src(d,t)||[]).map(x=>SNO[x[0]]+' '+x[0]).join(' / ')+'　最終確認日: 未確認'+'</p>':'');
+  it.innerHTML='<div class="meta"><span class="d">'+d+'</span><span class="tag '+S[s][1]+'">'+S[s][0]+'</span><span class="who">'+w+'</span></div><div>'+t+'</div>'+(e?'<p class="eff">'+e+'</p>':'')+(f?'<p class="flag">⚠ '+f+'</p>':'')+(s==="ai"?'<p class="src">出典 '+(src(d,t)||[]).map(x=>SNO[x[0]]+' '+x[0]+'（最終確認日: '+(CHK[x[0]]||'未確認')+'）').join(' / ')+'</p>':'');
   tl.appendChild(it)}
  if(!n)tl.innerHTML='<p class="empty">条件に合う項目がありません。</p>';
 }
