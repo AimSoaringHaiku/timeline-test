@@ -1,0 +1,6 @@
+URL	版	取得日時UTC	HTTP	SHA-256	読んだ範囲
+https://www.mhlw.go.jp/stf/shingi/shingi-chuo_128154.html	中医協総会一覧	2026-12-30T19:13:19Z	200	82084d53d0824922ed67340563ab49a5e859058f301bf8c8b4ca02982b849870	第660〜668回の行
+https://www.mhlw.go.jp/stf/newpage_78272.html	第667回(2026-12-23)資料ページ	2026-12-30T19:13:47Z	200	f1583cb62a3e8b6afeac4e849255010dbf456542af4a42ff5648f11f5bc1337f	資料リンク一覧
+https://www.mhlw.go.jp/content/10808000/001785125.pdf	総-2 令和9年度薬価改定の骨子(案) 8.12.23	2026-12-30T19:13:53Z	200	faa1df48db07380a52d19164158a54eeb700e680e33ddc4627940b105f89749f	テキスト抽出の先頭170行(第1と第2の2(3)途中まで)
+https://www.mhlw.go.jp/content/10808000/001785126.pdf	総-3 令和9年度における診療報酬上の対応 8.12.23	2026-12-30T19:13:53Z	200	586ba177d7643f4aa8c07f8415a0520f0a2c0a2270c3f9f81ee83d58c57ee7cd	テキスト抽出の1-52・370-385・525-579行と、消費税率引下げの語の該当行(12,76-103,208-247)
+https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/20261225taikou.pdf	令和9年度税制改正の大綱(2026-12-25)	2026-12-30T19:20:29Z	200	35472ad722aa55db137b8fb0a4688cf7d381aa8c0ca3bf3462b17b85dde59920	全文を語句検索(セルフ=0件)。2862-2877行を読んだ
