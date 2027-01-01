@@ -1,0 +1,9 @@
+URL	版	取得日時UTC	HTTP	SHA-256	読んだ範囲
+https://www.mhlw.go.jp/content/001754370.pdf	令和8年9月30日事務連絡	2027-01-01T15:32:17Z	200	91348f04bc6612d2ca26f3a2cc6a0196483dd8617c2f278fc0f69530adf3fd12	全文(テキスト抽出)
+https://www.mhlw.go.jp/content/12400000/001754563.pdf	令和8年9月30日事務連絡	2027-01-01T15:32:18Z	200	ca404f2ceb2e18eac0d0df2d39f159ed166d9752397c0b7637118fd2828d5832	テキスト抽出の40行目以降(別添全体)
+https://www.mhlw.go.jp/content/12400000/001665294.pdf	調剤点数表告示	2027-01-01T15:32:35Z	200	315ef07990199dab22b0be9ab67559e67a4c5566e79061f84bc68c632ba87e5b	使用薬剤料(区分20)の該当行
+https://laws.e-gov.go.jp/api/1/articles;lawNum=%E5%A4%A7%E6%AD%A3%E5%8D%81%E4%B8%80%E5%B9%B4%E6%B3%95%E5%BE%8B%E7%AC%AC%E4%B8%83%E5%8D%81%E5%8F%B7;article=75	2027-01-01取得	2027-01-01T15:33:06Z	200	8deaddea79695bc966c3d0073f7ad658095247ac1d5203e34ed2710ae293cc26	第75条
+https://www.mhlw.go.jp/content/001754355.pdf	保医発0930第6号	2027-01-01T15:32:47Z	200	46ffb97d73ead9f00321742a522e570dcaeff6742612fb2af17bfa768da650e6	テキスト抽出の1-7頁と別紙(対象外の考え方)
+https://www.mhlw.go.jp/content/12404000/001754638.pdf	保医発0930第7号	2027-01-01T15:32:34Z	200	fcbdcb1b7fdbff6eda3341fe3c577cc6e4ebeeb94390a291c9acadec9a105f7b	37-41頁(30と32)
+https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/otc.html	更新日2026-12-25	2027-01-01T15:32:43Z	200	7507ff21a3d6c163b17d25aa400cfdd9e6566b30935f4d4cd3a7ac6651b557cf	リンク一覧と語句検索(12/21版から更新)
+https://www.mhlw.go.jp/content/001785550.pdf	対象外となる効能・効果(PDF)	2027-01-01T15:32:47Z	200	561f62facf843ed07f18d8107220298c4b2721736e48ce5a31acffa3fc87b64c	冒頭の一覧のみ
